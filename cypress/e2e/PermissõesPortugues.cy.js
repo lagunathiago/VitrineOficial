@@ -1,0 +1,1819 @@
+Cypress.on('uncaught:exception', (err) => {
+  const msg = err.message || '';
+
+  if (
+    msg.includes('Cannot read properties of null') ||
+    msg.includes('Cannot read properties of undefined') ||
+    msg.includes("reading 'then'") ||
+    msg.includes('charAt') ||
+    msg.includes('writeText') ||
+    msg.includes('Clipboard') ||
+    msg.includes('Document is not focused')
+  ) {
+    return false;
+  }
+});
+
+describe("Teste - Login", () => {
+   before(() => {
+    cy.viewport(1920, 1080);
+
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("teste14076@sharklasers.com");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("123");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+  });
+
+  context("Teste de Permissão", { testIsolation: false }, () => {
+
+ // #################################################################################################
+// #                                                                                               #
+// #                        VEREFICA SE A VITRINE PUBLICA ESTÁ DISPONIVEL PRO PERFIL ALUNO                              #
+// #                                                                                               #
+// #################################################################################################
+    
+     it('Vai até a vitrine', () => {
+        cy.wait(7000);
+
+        cy.contains('button.showcase-navigation', 'Explorar', { timeout: 60000 })
+  .should('be.visible')
+  .click({ force: true });
+
+        //Vai até a vitrine
+        cy.contains('span', 'Primeira Vitrine')
+  .closest('button')
+  .click();
+
+ //Vai até a vitrine criada
+  cy.contains('#showcaseNavigation2026 span.ng-binding', 'Vitrine Portugues Cypress', { timeout: 10000 })
+  .should('be.visible')
+  .parents('button.menu-open-showcase')
+  .first()
+  .click({ force: true });
+
+  cy.wait(2000);
+
+     });
+
+// #################################################################################################
+// #                                                                                               #
+// #                         TESTE DE PERMISSÃO DE CARGO (GRUPO- 2)                                #
+// #                                                                                               #
+// #################################################################################################
+
+     it('Loga no Perfil administrador para adicionar Permissão Grupo (Grupo - 2)', () => {
+        
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("qualidade2@lectortec.com.br");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("2006lrnrgr");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+     });
+
+            it("Clica na aba Vitrine", () => {
+
+        const abrirVitrine = (tentativa = 1) => {
+  cy.get('[title="Vitrines"] > .sideitem', { timeout: 60000 }).should('be.visible').click({ force: true })
+  cy.wait(1000)
+
+  cy.get('body').then(($body) => {
+    const apareceu = $body.find('span.text-area[title="Primeira Vitrine Cypress"]:visible').length > 0
+
+    if (!apareceu && tentativa < 7) {
+      abrirVitrine(tentativa + 1)
+    }
+  })
+}
+
+abrirVitrine()
+
+cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 60000 }).should('be.visible')
+
+      });
+
+      it('Clica no botão Editar da vitrine', () => {
+  const clicarEditarVitrine = (tentativa = 1) => {
+    cy.get('body').then(($body) => {
+      const editarDisponivel = $body.find('tr')
+        .filter((_, tr) => Cypress.$(tr).text().includes('Vitrine Portugues Cypress'))
+        .find('button[ng-click="editShowcase(showcase)"]:visible').length > 0
+
+      if (editarDisponivel) {
+        cy.contains('tr', 'Vitrine Portugues Cypress', { timeout: 10000 }).within(() => {
+          cy.get('button[ng-click="editShowcase(showcase)"]').scrollIntoView().click({ force: true })
+        })
+      } else if (tentativa < 4) {
+        cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 10000 })
+          .should('be.visible')
+          .click({ force: true })
+
+        cy.wait(3000)
+        clicarEditarVitrine(tentativa + 1)
+      } else {
+        throw new Error('O botão Editar da vitrine não ficou disponível após 4 tentativas')
+      }
+    })
+  }
+
+  cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 10000 })
+    .should('be.visible')
+    .click({ force: true })
+
+  cy.wait(4000)
+  clicarEditarVitrine()
+
+  // Continuação do seu teste aqui
+})
+
+   it('Adiciona Permição', () => {
+
+    cy.wait(4000);
+
+        //Clica em Permissões
+        cy.get('a[ui-sref="accessLink.content.showcases.edit.id.permissions"]', { timeout: 10000 })
+        .scrollIntoView()
+  .should('be.visible')
+  .click({ force: true });
+
+  cy.wait(2000)
+
+  //Clica na lixeira para excluir a permisão publica
+  cy.get('tr.ng-scope > :nth-child(4) > .middle > .btn')
+  .should('be.visible')
+  .click({ force: true });
+
+  cy.wait(1000);
+
+  //Clica em Usuario/Grupo
+  cy.get('.default-padding.ng-scope > .permission-select > [ng-show="showUser"] > .column > .multiselect > .border > .ui-select-match > .btn-default')
+  .should('be.visible')
+  .click({ force: true });
+
+// Digita Grupo - 2
+cy.get('.permission-select input.ui-select-search:visible', { timeout: 10000 })
+  .first()
+  .type('Grupo - 2', { force: true });
+
+// Seleciona a opção Grupo - 2
+cy.contains('.ui-select-choices-row-inner, .ui-select-choices-row, li, div', 'Grupo - 2', { timeout: 10000 })
+  .should('be.visible')
+  .click({ force: true });
+
+  cy.wait(1000);
+
+  cy.get('.default-padding.ng-scope > .permission-select > .middle > .btn-swipe-accent')
+  .should('be.visible')
+  .click({ force: true });
+
+  cy.wait(3000);
+
+  //Salva a Vitrine
+  cy.get('.open-content > .end > .btn-swipe-accent')
+  .should('be.visible')
+  .click();
+
+  cy.wait(5000);
+   
+       });
+
+       it('Entra no perfil que faz parte do "Grupo - 2"', () => {
+        
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("teste14076@sharklasers.com");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("123");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+     });
+
+      it('Vai até a vitrine e Verefica se a está disponivel para o Usuario', () => {
+        cy.wait(7000);
+
+        cy.contains('button.showcase-navigation', 'Explorar', { timeout: 60000 })
+  .should('be.visible')
+  .click({ force: true });
+
+        //Vai até a vitrine
+        cy.contains('span', 'Primeira Vitrine')
+  .closest('button')
+  .click();
+
+ //Vai até a vitrine criada
+  cy.contains('#showcaseNavigation2026 span.ng-binding', 'Vitrine Portugues Cypress', { timeout: 10000 })
+  .should('be.visible')
+  .parents('button.menu-open-showcase')
+  .first()
+  .click({ force: true });
+
+  cy.wait(2000);
+
+    cy.contains('Título EDITADO LECTOR PORTUGUES', { timeout: 10000 })
+  .should('be.visible')
+ 
+     });
+
+          it('Entra em outro perfil que não faz parte do grupo (Grupo - 2)', () => {
+        
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("pessoa2@mailto.plus");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("123");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+     });
+
+ it('Não exibe a vitrine para usuário fora do grupo', () => {
+
+  cy.wait(8000);
+
+  cy.contains('button.showcase-navigation', 'Explorar', { timeout: 60000 })
+    .should('be.visible')
+    .click({ force: true });
+
+  // Passa o mouse pela Primeira Vitrine
+  cy.contains('span', 'Primeira Vitrine', { timeout: 20000 })
+    .should('be.visible')
+    .closest('button')
+    .trigger('mouseenter', { force: true });
+
+  // Verifica que a vitrine não está disponível para o usuário
+  cy.get('#showcaseNavigation2026', { timeout: 10000 })
+    .should('be.visible')
+    .and('not.contain.text', 'Vitrine Portugues Cypress');
+
+  cy.contains('#showcaseNavigation2026 span.ng-binding', 'Vitrine Portugues Cypress')
+    .should('not.exist');
+
+    });
+
+    it('Exclui a Permissão (Grupo - 2)', () => {
+        
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("qualidade2@lectortec.com.br");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("2006lrnrgr");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+     });
+
+             it("Clica na aba Vitrine", () => {
+
+        const abrirVitrine = (tentativa = 1) => {
+  cy.get('[title="Vitrines"] > .sideitem', { timeout: 60000 }).should('be.visible').click({ force: true })
+  cy.wait(1000)
+
+  cy.get('body').then(($body) => {
+    const apareceu = $body.find('span.text-area[title="Primeira Vitrine Cypress"]:visible').length > 0
+
+    if (!apareceu && tentativa < 7) {
+      abrirVitrine(tentativa + 1)
+    }
+  })
+}
+
+abrirVitrine()
+
+cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 60000 }).should('be.visible')
+
+      });
+
+      it('Clica na vitrine', () => {
+  const clicarEditarVitrine = (tentativa = 1) => {
+    cy.get('body').then(($body) => {
+      const editarDisponivel = $body.find('tr')
+        .filter((_, tr) => Cypress.$(tr).text().includes('Vitrine Portugues Cypress'))
+        .find('button[ng-click="editShowcase(showcase)"]:visible').length > 0
+
+      if (editarDisponivel) {
+        cy.contains('tr', 'Vitrine Portugues Cypress', { timeout: 10000 }).within(() => {
+          cy.get('button[ng-click="editShowcase(showcase)"]').scrollIntoView().click({ force: true })
+        })
+      } else if (tentativa < 4) {
+        cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 10000 })
+          .should('be.visible')
+          .click({ force: true })
+
+        cy.wait(3000)
+        clicarEditarVitrine(tentativa + 1)
+      } else {
+        throw new Error('O botão Editar da vitrine não ficou disponível após 4 tentativas')
+      }
+    })
+  }
+
+  cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 10000 })
+    .should('be.visible')
+    .click({ force: true })
+
+  cy.wait(4000)
+  clicarEditarVitrine()
+
+  // Continuação do seu teste aqui
+})
+
+   it('Exclui Permição', () => {
+
+    cy.wait(4000);
+
+        //Clica em Permissões
+        cy.get('a[ui-sref="accessLink.content.showcases.edit.id.permissions"]', { timeout: 10000 })
+        .scrollIntoView()
+  .should('be.visible')
+  .click({ force: true });
+
+  cy.wait(2000)
+
+  //Clica na lixeira para excluir a pemissão de grupo (Grupo - 2)
+  cy.get('tr.ng-scope > :nth-child(4) > .middle > .btn')
+  .should('be.visible')
+  .click({ force: true });
+
+  cy.wait(2000);
+
+    //Salva a Vitrine
+  cy.get('.open-content > .end > .btn-swipe-accent')
+  .should('be.visible')
+  .click();
+
+  cy.wait(5000);
+
+       });
+
+        it('Entra no perfil que faz parte do "Grupo - 2" e verefica que a vitrine não esteja mais disponivel', () => {
+        
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("teste14076@sharklasers.com");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("123");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+     });
+
+      it('Verefica que a vitrine nestá mais visivel pro usuario', () => {
+
+  cy.wait(8000);
+
+  cy.contains('button.showcase-navigation', 'Explorar', { timeout: 60000 })
+    .should('be.visible')
+    .click({ force: true });
+
+  // Passa o mouse pela Primeira Vitrine
+  cy.contains('span', 'Primeira Vitrine', { timeout: 20000 })
+    .should('be.visible')
+    .closest('button')
+    .trigger('mouseenter', { force: true });
+
+  // Verifica que a vitrine não está disponível para o usuário
+  cy.get('#showcaseNavigation2026', { timeout: 10000 })
+    .should('be.visible')
+    .and('not.contain.text', 'Vitrine Portugues Cypress');
+
+  cy.contains('#showcaseNavigation2026 span.ng-binding', 'Vitrine Portugues Cypress')
+    .should('not.exist');
+
+    });
+
+// #################################################################################################
+// #                                                                                               #
+// #                         TESTE DE PERMISSÃO DE CARGO (Analista SR)                                  #
+// #                                                                                               #
+// #################################################################################################
+    
+      it('Adicina Permissão Cargo (Analista SR)', () => {
+        
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("qualidade2@lectortec.com.br");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("2006lrnrgr");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+     });
+
+           it("Clica na aba Vitrine", () => {
+
+        const abrirVitrine = (tentativa = 1) => {
+  cy.get('[title="Vitrines"] > .sideitem', { timeout: 60000 }).should('be.visible').click({ force: true })
+  cy.wait(1000)
+
+  cy.get('body').then(($body) => {
+    const apareceu = $body.find('span.text-area[title="Primeira Vitrine Cypress"]:visible').length > 0
+
+    if (!apareceu && tentativa < 7) {
+      abrirVitrine(tentativa + 1)
+    }
+  })
+}
+
+abrirVitrine()
+
+cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 60000 }).should('be.visible')
+
+      });
+
+      it('Clica na vitrine', () => {
+  const clicarEditarVitrine = (tentativa = 1) => {
+    cy.get('body').then(($body) => {
+      const editarDisponivel = $body.find('tr')
+        .filter((_, tr) => Cypress.$(tr).text().includes('Vitrine Portugues Cypress'))
+        .find('button[ng-click="editShowcase(showcase)"]:visible').length > 0
+
+      if (editarDisponivel) {
+        cy.contains('tr', 'Vitrine Portugues Cypress', { timeout: 10000 }).within(() => {
+          cy.get('button[ng-click="editShowcase(showcase)"]').scrollIntoView().click({ force: true })
+        })
+      } else if (tentativa < 4) {
+        cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 10000 })
+          .should('be.visible')
+          .click({ force: true })
+
+        cy.wait(3000)
+        clicarEditarVitrine(tentativa + 1)
+      } else {
+        throw new Error('O botão Editar da vitrine não ficou disponível após 4 tentativas')
+      }
+    })
+  }
+
+  cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 10000 })
+    .should('be.visible')
+    .click({ force: true })
+
+  cy.wait(4000)
+  clicarEditarVitrine()
+
+  // Continuação do seu teste aqui
+})
+
+   it('Adiciona Permição de Cargo', () => {
+
+    cy.wait(4000);
+
+        //Clica em Permissões
+        cy.get('a[ui-sref="accessLink.content.showcases.edit.id.permissions"]', { timeout: 10000 })
+        .scrollIntoView()
+  .should('be.visible')
+  .click({ force: true });
+
+  cy.wait(2000)
+
+  //Clica em Usuario/Grupo
+  cy.get('.default-padding.ng-scope > .permission-select > [ng-show="showUser"] > .column > .multiselect > .border > .ui-select-match > .btn-default')
+  .should('be.visible')
+  .click({ force: true });
+
+// Digita Analista SR
+cy.get('.permission-select input.ui-select-search:visible', { timeout: 10000 })
+  .first()
+  .type('Analista SR', { force: true });
+
+// Seleciona a opção Analista SR
+cy.contains('.ui-select-choices-row-inner, .ui-select-choices-row, li, div', 'Analista SR', { timeout: 10000 })
+  .should('be.visible')
+  .click({ force: true });
+
+  cy.wait(1000);
+
+  cy.get('.default-padding.ng-scope > .permission-select > .middle > .btn-swipe-accent')
+  .should('be.visible')
+  .click({ force: true });
+
+  cy.wait(3000);
+
+  //Salva a Vitrine
+  cy.get('.open-content > .end > .btn-swipe-accent')
+  .should('be.visible')
+  .click();
+
+  cy.wait(5000);
+   
+       });
+
+         it('Entra no perfil que faz parte do "Analista SR"', () => {
+        
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("teste14076@sharklasers.com");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("123");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+     });
+
+      it('Vai até a vitrine e Verefica se a está disponivel para o Usuario', () => {
+        cy.wait(7000);
+
+        cy.contains('button.showcase-navigation', 'Explorar', { timeout: 60000 })
+  .should('be.visible')
+  .click({ force: true });
+
+        //Vai até a vitrine
+        cy.contains('span', 'Primeira Vitrine')
+  .closest('button')
+  .click();
+
+ //Vai até a vitrine criada
+  cy.contains('#showcaseNavigation2026 span.ng-binding', 'Vitrine Portugues Cypress', { timeout: 10000 })
+  .should('be.visible')
+  .parents('button.menu-open-showcase')
+  .first()
+  .click({ force: true });
+
+  cy.wait(2000);
+
+  //Verefica se a vitrine está aberta
+    cy.contains('Título EDITADO LECTOR PORTUGUES', { timeout: 10000 })
+  .should('be.visible')
+
+     });
+
+         it('Entra em outro perfil que não faz parte do cargo (Analista SR)', () => {
+          
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("pessoa2@mailto.plus");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("123");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+     });
+
+     it('Não exibe a vitrine para usuário fora do cargo', () => {
+
+  cy.wait(8000);
+
+  cy.contains('button.showcase-navigation', 'Explorar', { timeout: 60000 })
+    .should('be.visible')
+    .click({ force: true });
+
+  // Passa o mouse pela Primeira Vitrine
+  cy.contains('span', 'Primeira Vitrine', { timeout: 20000 })
+    .should('be.visible')
+    .closest('button')
+    .trigger('mouseenter', { force: true });
+
+  // Verifica que a vitrine não está disponível para o usuário
+  cy.get('#showcaseNavigation2026', { timeout: 10000 })
+    .should('be.visible')
+    .and('not.contain.text', 'Vitrine Portugues Cypress');
+
+  cy.contains('#showcaseNavigation2026 span.ng-binding', 'Vitrine Portugues Cypress')
+    .should('not.exist');
+
+    });
+
+     it('Exclui a Permissão (Analista SR)', () => {
+        
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("qualidade2@lectortec.com.br");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("2006lrnrgr");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+     });
+
+            it("Clica na aba Vitrine", () => {
+
+        const abrirVitrine = (tentativa = 1) => {
+  cy.get('[title="Vitrines"] > .sideitem', { timeout: 60000 }).should('be.visible').click({ force: true })
+  cy.wait(1000)
+
+  cy.get('body').then(($body) => {
+    const apareceu = $body.find('span.text-area[title="Primeira Vitrine Cypress"]:visible').length > 0
+
+    if (!apareceu && tentativa < 7) {
+      abrirVitrine(tentativa + 1)
+    }
+  })
+}
+
+abrirVitrine()
+
+cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 60000 }).should('be.visible')
+
+      });
+
+it('Clica na vitrine', () => {
+  const clicarEditarVitrine = (tentativa = 1) => {
+    cy.get('body').then(($body) => {
+      const editarDisponivel = $body.find('tr')
+        .filter((_, tr) => Cypress.$(tr).text().includes('Vitrine Portugues Cypress'))
+        .find('button[ng-click="editShowcase(showcase)"]:visible').length > 0
+
+      if (editarDisponivel) {
+        cy.contains('tr', 'Vitrine Portugues Cypress', { timeout: 10000 }).within(() => {
+          cy.get('button[ng-click="editShowcase(showcase)"]').scrollIntoView().click({ force: true })
+        })
+      } else if (tentativa < 4) {
+        cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 10000 })
+          .should('be.visible')
+          .click({ force: true })
+
+        cy.wait(3000)
+        clicarEditarVitrine(tentativa + 1)
+      } else {
+        throw new Error('O botão Editar da vitrine não ficou disponível após 4 tentativas')
+      }
+    })
+  }
+
+  cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 10000 })
+    .should('be.visible')
+    .click({ force: true })
+
+  cy.wait(4000)
+  clicarEditarVitrine()
+
+  // Continuação do seu teste aqui
+})
+
+   it('Exclui a Permição', () => {
+
+    cy.wait(4000);
+
+        //Clica em Permissões
+        cy.get('a[ui-sref="accessLink.content.showcases.edit.id.permissions"]', { timeout: 10000 })
+        .scrollIntoView()
+  .should('be.visible')
+  .click({ force: true });
+
+  cy.wait(2000)
+
+  //Clica na lixeira para excluir a pemissão de grupo Analista SR) 
+  cy.get('tr.ng-scope > :nth-child(4) > .middle > .btn')
+  .should('be.visible')
+  .click({ force: true });
+
+  cy.wait(2000);
+
+    //Salva a Vitrine
+  cy.get('.open-content > .end > .btn-swipe-accent')
+  .should('be.visible')
+  .click();
+
+  cy.wait(5000);
+
+       });
+
+         it('Entra no perfil que faz parte do cargo "Analista SR" e verefica que a vitrine não esteja mais disponivel', () => {
+        
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("teste14076@sharklasers.com");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("123");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+     });
+
+       it('Verefica que a vitrine nestá mais visivel pro usuario', () => {
+
+  cy.wait(8000);
+
+  cy.contains('button.showcase-navigation', 'Explorar', { timeout: 60000 })
+    .should('be.visible')
+    .click({ force: true });
+
+  // Passa o mouse pela Primeira Vitrine
+  cy.contains('span', 'Primeira Vitrine', { timeout: 20000 })
+    .should('be.visible')
+    .closest('button')
+    .trigger('mouseenter', { force: true });
+
+  // Verifica que a vitrine não está disponível para o usuário
+  cy.get('#showcaseNavigation2026', { timeout: 10000 })
+    .should('be.visible')
+    .and('not.contain.text', 'Vitrine Portugues Cypress');
+
+  cy.contains('#showcaseNavigation2026 span.ng-binding', 'Vitrine Portugues Cypress')
+    .should('not.exist');
+
+    });
+
+
+    /*
+// #################################################################################################
+// #                                                                                               #
+// #                         TESTE DE PERMISSÃO DE UNIDADE — OUTRO                                  #
+// #                                                                                               #
+// #################################################################################################
+
+    it('Adicina Permissão Unidade (Outro)', () => {
+        
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("qualidade2@lectortec.com.br");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("2006lrnrgr");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+     });
+
+            it("Clica na aba Vitrine", () => {
+
+        const abrirVitrine = (tentativa = 1) => {
+  cy.get('[title="Vitrines"] > .sideitem', { timeout: 60000 }).should('be.visible').click({ force: true })
+  cy.wait(1000)
+
+  cy.get('body').then(($body) => {
+    const apareceu = $body.find('span.text-area[title="Primeira Vitrine Cypress"]:visible').length > 0
+
+    if (!apareceu && tentativa < 7) {
+      abrirVitrine(tentativa + 1)
+    }
+  })
+}
+
+abrirVitrine()
+
+cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 60000 }).should('be.visible')
+
+      });
+
+      it('Clica na vitrine', () => {
+  const clicarEditarVitrine = (tentativa = 1) => {
+    cy.get('body').then(($body) => {
+      const editarDisponivel = $body.find('tr')
+        .filter((_, tr) => Cypress.$(tr).text().includes('Vitrine Portugues Cypress'))
+        .find('button[ng-click="editShowcase(showcase)"]:visible').length > 0
+
+      if (editarDisponivel) {
+        cy.contains('tr', 'Vitrine Portugues Cypress', { timeout: 10000 }).within(() => {
+          cy.get('button[ng-click="editShowcase(showcase)"]').scrollIntoView().click({ force: true })
+        })
+      } else if (tentativa < 4) {
+        cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 10000 })
+          .should('be.visible')
+          .click({ force: true })
+
+        cy.wait(3000)
+        clicarEditarVitrine(tentativa + 1)
+      } else {
+        throw new Error('O botão Editar da vitrine não ficou disponível após 4 tentativas')
+      }
+    })
+  }
+
+  cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 10000 })
+    .should('be.visible')
+    .click({ force: true })
+
+  cy.wait(4000)
+  clicarEditarVitrine()
+
+  // Continuação do seu teste aqui
+})
+
+   it('Adiciona Permição de Unidade', () => {
+
+    cy.wait(4000);
+
+        //Clica em Permissões
+        cy.get('a[ui-sref="accessLink.content.showcases.edit.id.permissions"]', { timeout: 10000 })
+        .scrollIntoView()
+  .should('be.visible')
+  .click({ force: true });
+
+  cy.wait(2000)
+
+  //Clica em Usuario/Grupo
+  cy.get('.default-padding.ng-scope > .permission-select > [ng-show="showUser"] > .column > .multiselect > .border > .ui-select-match > .btn-default')
+  .should('be.visible')
+  .click({ force: true });
+
+// Digita Outro
+cy.get('.permission-select input.ui-select-search:visible', { timeout: 10000 })
+  .first()
+  .type('Outro', { force: true });
+
+// Seleciona a opção Outro
+cy.get('.ui-select-choices-row:visible span[title="Outro"]', { timeout: 10000 })
+  .should('be.visible')
+  .click({ force: true })
+
+  cy.wait(1000);
+
+  cy.get('.default-padding.ng-scope > .permission-select > .middle > .btn-swipe-accent')
+  .should('be.visible')
+  .click({ force: true });
+
+  cy.wait(3000);
+
+  //Salva a Vitrine
+  cy.get('.open-content > .end > .btn-swipe-accent')
+  .should('be.visible')
+  .click();
+
+  cy.wait(5000);
+   
+       });
+
+          it('Entra no perfil que faz parte da unidade "Outro"', () => {
+        
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("teste14076@sharklasers.com");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("123");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+     });
+
+      it('Vai até a vitrine e Verefica se a está disponivel para o Usuario', () => {
+        cy.wait(7000);
+
+        cy.contains('button.showcase-navigation', 'Explorar', { timeout: 60000 })
+  .should('be.visible')
+  .click({ force: true });
+
+        //Vai até a vitrine
+        cy.contains('span', 'Primeira Vitrine')
+  .closest('button')
+  .click();
+
+ //Vai até a vitrine criada
+  cy.contains('#showcaseNavigation2026 span.ng-binding', 'Vitrine Portugues Cypress', { timeout: 10000 })
+  .should('be.visible')
+  .parents('button.menu-open-showcase')
+  .first()
+  .click({ force: true });
+
+  cy.wait(2000);
+
+  //Verefica se a vitrine está aberta
+    cy.contains('Título EDITADO LECTOR PORTUGUES', { timeout: 10000 })
+  .should('be.visible')
+
+     });
+
+              it('Entra em outro perfil que não faz parte da unidade (Outro)', () => {
+        
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("pessoa2@mailto.plus");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("123");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+     });
+
+     it('Não exibe a vitrine para usuário de outra unidade', () => {
+
+  cy.wait(8000);
+
+  cy.contains('button.showcase-navigation', 'Explorar', { timeout: 60000 })
+    .should('be.visible')
+    .click({ force: true });
+
+  // Passa o mouse pela Primeira Vitrine
+  cy.contains('span', 'Primeira Vitrine', { timeout: 20000 })
+    .should('be.visible')
+    .closest('button')
+    .trigger('mouseenter', { force: true });
+
+  // Verifica que a vitrine não está disponível para o usuário
+  cy.get('#showcaseNavigation2026', { timeout: 10000 })
+    .should('be.visible')
+    .and('not.contain.text', 'Vitrine Portugues Cypress');
+
+  cy.contains('#showcaseNavigation2026 span.ng-binding', 'Vitrine Portugues Cypress')
+    .should('not.exist');
+
+    });
+
+     it('Exclui a Permissão (Outro)', () => {
+        
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("qualidade2@lectortec.com.br");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("2006lrnrgr");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+     });
+
+        it("Clica na aba Vitrine", () => {
+
+        const abrirVitrine = (tentativa = 1) => {
+  cy.get('[title="Vitrines"] > .sideitem', { timeout: 60000 }).should('be.visible').click({ force: true })
+  cy.wait(1000)
+
+  cy.get('body').then(($body) => {
+    const apareceu = $body.find('span.text-area[title="Primeira Vitrine Cypress"]:visible').length > 0
+
+    if (!apareceu && tentativa < 7) {
+      abrirVitrine(tentativa + 1)
+    }
+  })
+}
+
+abrirVitrine()
+
+cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 60000 }).should('be.visible')
+
+      });
+
+it('Clica na vitrine', () => {
+  const clicarEditarVitrine = (tentativa = 1) => {
+    cy.get('body').then(($body) => {
+      const editarDisponivel = $body.find('tr')
+        .filter((_, tr) => Cypress.$(tr).text().includes('Vitrine Portugues Cypress'))
+        .find('button[ng-click="editShowcase(showcase)"]:visible').length > 0
+
+      if (editarDisponivel) {
+        cy.contains('tr', 'Vitrine Portugues Cypress', { timeout: 10000 }).within(() => {
+          cy.get('button[ng-click="editShowcase(showcase)"]').scrollIntoView().click({ force: true })
+        })
+      } else if (tentativa < 4) {
+        cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 10000 })
+          .should('be.visible')
+          .click({ force: true })
+
+        cy.wait(3000)
+        clicarEditarVitrine(tentativa + 1)
+      } else {
+        throw new Error('O botão Editar da vitrine não ficou disponível após 4 tentativas')
+      }
+    })
+  }
+
+  cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 10000 })
+    .should('be.visible')
+    .click({ force: true })
+
+  cy.wait(4000)
+  clicarEditarVitrine()
+
+  // Continuação do seu teste aqui
+})
+
+   it('Exclui a Permição', () => {
+
+    cy.wait(4000);
+
+        //Clica em Permissões
+        cy.get('a[ui-sref="accessLink.content.showcases.edit.id.permissions"]', { timeout: 10000 })
+        .scrollIntoView()
+  .should('be.visible')
+  .click({ force: true });
+
+  cy.wait(2000)
+
+  //Clica na lixeira para excluir a pemissão de unidade (Outro)
+  cy.get('tr.ng-scope > :nth-child(4) > .middle > .btn')
+  .should('be.visible')
+  .click({ force: true });
+
+  cy.wait(2000);
+
+    //Salva a Vitrine
+  cy.get('.open-content > .end > .btn-swipe-accent')
+  .should('be.visible')
+  .click();
+
+  cy.wait(5000);
+
+       });
+
+          it('Entra no perfil que faz parte da unidade "Outro" e verefica que a vitrine não esteja mais disponivel', () => {
+        
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("teste14076@sharklasers.com");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("123");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+     });
+
+       it('Verefica que a vitrine nestá mais visivel pro usuario', () => {
+
+  cy.wait(8000);
+
+  cy.contains('button.showcase-navigation', 'Explorar', { timeout: 60000 })
+    .should('be.visible')
+    .click({ force: true });
+
+  // Passa o mouse pela Primeira Vitrine
+  cy.contains('span', 'Primeira Vitrine', { timeout: 20000 })
+    .should('be.visible')
+    .closest('button')
+    .trigger('mouseenter', { force: true });
+
+  // Verifica que a vitrine não está disponível para o usuário
+  cy.get('#showcaseNavigation2026', { timeout: 10000 })
+    .should('be.visible')
+    .and('not.contain.text', 'Vitrine Portugues Cypress');
+
+  cy.contains('#showcaseNavigation2026 span.ng-binding', 'Vitrine Portugues Cypress')
+    .should('not.exist');
+
+    });
+
+    // #################################################################################################
+// #                                                                                               #
+// #                         TESTE DE PERMISSÃO DE PERFIL (Aluno)                               #
+// #                                                                                               #
+// #################################################################################################
+
+
+
+ it('Adicina Permissão Aluno', () => {
+        
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("qualidade2@lectortec.com.br");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("2006lrnrgr");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+     });
+     
+         it("Clica na aba Vitrine", () => {
+
+        const abrirVitrine = (tentativa = 1) => {
+  cy.get('[title="Vitrines"] > .sideitem', { timeout: 60000 }).should('be.visible').click({ force: true })
+  cy.wait(1000)
+
+  cy.get('body').then(($body) => {
+    const apareceu = $body.find('span.text-area[title="Primeira Vitrine Cypress"]:visible').length > 0
+
+    if (!apareceu && tentativa < 7) {
+      abrirVitrine(tentativa + 1)
+    }
+  })
+}
+
+abrirVitrine()
+
+cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 60000 }).should('be.visible')
+
+      });
+
+      it('Clica na vitrine', () => {
+  const clicarEditarVitrine = (tentativa = 1) => {
+    cy.get('body').then(($body) => {
+      const editarDisponivel = $body.find('tr')
+        .filter((_, tr) => Cypress.$(tr).text().includes('Vitrine Portugues Cypress'))
+        .find('button[ng-click="editShowcase(showcase)"]:visible').length > 0
+
+      if (editarDisponivel) {
+        cy.contains('tr', 'Vitrine Portugues Cypress', { timeout: 10000 }).within(() => {
+          cy.get('button[ng-click="editShowcase(showcase)"]').scrollIntoView().click({ force: true })
+        })
+      } else if (tentativa < 4) {
+        cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 10000 })
+          .should('be.visible')
+          .click({ force: true })
+
+        cy.wait(3000)
+        clicarEditarVitrine(tentativa + 1)
+      } else {
+        throw new Error('O botão Editar da vitrine não ficou disponível após 4 tentativas')
+      }
+    })
+  }
+
+  cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 10000 })
+    .should('be.visible')
+    .click({ force: true })
+
+  cy.wait(4000)
+  clicarEditarVitrine()
+
+  // Continuação do seu teste aqui
+})
+
+   it('Adiciona Permição de Perfil aluno', () => {
+
+    cy.wait(4000);
+
+        //Clica em Permissões
+        cy.get('a[ui-sref="accessLink.content.showcases.edit.id.permissions"]', { timeout: 10000 })
+        .scrollIntoView()
+  .should('be.visible')
+  .click({ force: true });
+
+  cy.wait(2000)
+
+  //Clica em Usuario/Grupo
+  cy.get('.default-padding.ng-scope > .permission-select > [ng-show="showUser"] > .column > .multiselect > .border > .ui-select-match > .btn-default')
+  .should('be.visible')
+  .click({ force: true });
+
+// Digita 
+cy.get('.permission-select input.ui-select-search:visible', { timeout: 10000 })
+  .first()
+  .type('Aluno', { force: true });
+
+// Seleciona a opção Aluno
+cy.get('.ui-select-choices-row:visible span[title="Aluno"]', { timeout: 10000 })
+  .should('be.visible')
+  .click({ force: true })
+
+  cy.wait(1000);
+
+  cy.get('.default-padding.ng-scope > .permission-select > .middle > .btn-swipe-accent')
+  .should('be.visible')
+  .click({ force: true });
+
+  cy.wait(3000);
+
+  //Salva a Vitrine
+  cy.get('.open-content > .end > .btn-swipe-accent')
+  .should('be.visible')
+  .click();
+
+  cy.wait(5000);
+   
+       });
+
+        it('Entra no perfil "Aluno"', () => {
+      
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("teste14076@sharklasers.com");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("123");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+     });
+
+      it('Vai até a vitrine e Verefica se a está disponivel para o Usuario', () => {
+        cy.wait(7000);
+
+        cy.contains('button.showcase-navigation', 'Explorar', { timeout: 60000 })
+  .should('be.visible')
+  .click({ force: true });
+
+        //Vai até a vitrine
+        cy.contains('span', 'Primeira Vitrine')
+  .closest('button')
+  .click();
+
+ //Vai até a vitrine criada
+  cy.contains('#showcaseNavigation2026 span.ng-binding', 'Vitrine Portugues Cypress', { timeout: 10000 })
+  .should('be.visible')
+  .parents('button.menu-open-showcase')
+  .first()
+  .click({ force: true });
+
+  cy.wait(2000);
+
+  //Verefica se a vitrine está aberta
+    cy.contains('Título EDITADO LECTOR PORTUGUES', { timeout: 10000 })
+  .should('be.visible')
+
+     });
+        
+        it('Entra na vitrine na visão publuca', () => {
+
+  cy.visit('https://lector.live/lector_suporte/showcase/2257')
+
+  cy.url({ timeout: 60000 }).should('include', '/showcase/2257')
+})
+
+     it('Não exibe a vitrine para a visão publica', () => {
+
+  cy.wait(8000);
+
+  cy.contains('button.showcase-navigation', 'Explorar', { timeout: 60000 })
+    .should('be.visible')
+    .click({ force: true });
+
+  // Passa o mouse pela Primeira Vitrine
+  cy.contains('span', 'Primeira Vitrine', { timeout: 20000 })
+    .should('be.visible')
+    .closest('button')
+    .trigger('mouseenter', { force: true });
+
+  // Verifica que a vitrine não está disponível para o usuário
+  cy.get('#showcaseNavigation2026', { timeout: 10000 })
+    .should('be.visible')
+    .and('not.contain.text', 'Vitrine Portugues Cypress');
+
+  cy.contains('#showcaseNavigation2026 span.ng-binding', 'Vitrine Portugues Cypress')
+    .should('not.exist');
+
+    });
+
+      it('Exclui a Permissão (Aluno)', () => {
+        
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("qualidade2@lectortec.com.br");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("2006lrnrgr");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+     });
+
+         it("Clica na aba Vitrine", () => {
+
+        const abrirVitrine = (tentativa = 1) => {
+  cy.get('[title="Vitrines"] > .sideitem', { timeout: 60000 }).should('be.visible').click({ force: true })
+  cy.wait(1000)
+
+  cy.get('body').then(($body) => {
+    const apareceu = $body.find('span.text-area[title="Primeira Vitrine Cypress"]:visible').length > 0
+
+    if (!apareceu && tentativa < 7) {
+      abrirVitrine(tentativa + 1)
+    }
+  })
+}
+
+abrirVitrine()
+
+cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 60000 }).should('be.visible')
+
+      });
+
+it('Clica na vitrine', () => {
+  const clicarEditarVitrine = (tentativa = 1) => {
+    cy.get('body').then(($body) => {
+      const editarDisponivel = $body.find('tr')
+        .filter((_, tr) => Cypress.$(tr).text().includes('Vitrine Portugues Cypress'))
+        .find('button[ng-click="editShowcase(showcase)"]:visible').length > 0
+
+      if (editarDisponivel) {
+        cy.contains('tr', 'Vitrine Portugues Cypress', { timeout: 10000 }).within(() => {
+          cy.get('button[ng-click="editShowcase(showcase)"]').scrollIntoView().click({ force: true })
+        })
+      } else if (tentativa < 4) {
+        cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 10000 })
+          .should('be.visible')
+          .click({ force: true })
+
+        cy.wait(3000)
+        clicarEditarVitrine(tentativa + 1)
+      } else {
+        throw new Error('O botão Editar da vitrine não ficou disponível após 4 tentativas')
+      }
+    })
+  }
+
+  cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 10000 })
+    .should('be.visible')
+    .click({ force: true })
+
+  cy.wait(4000)
+  clicarEditarVitrine()
+
+  // Continuação do seu teste aqui
+})
+
+   it('Exclui a Permição', () => {
+
+    cy.wait(4000);
+
+        //Clica em Permissões
+        cy.get('a[ui-sref="accessLink.content.showcases.edit.id.permissions"]', { timeout: 10000 })
+        .scrollIntoView()
+  .should('be.visible')
+  .click({ force: true });
+
+  cy.wait(2000)
+
+  //Clica na lixeira para excluir a pemissão de unidade (Outro)
+  cy.get('tr.ng-scope > :nth-child(4) > .middle > .btn')
+  .should('be.visible')
+  .click({ force: true });
+
+  cy.wait(2000);
+
+    //Salva a Vitrine
+  cy.get('.open-content > .end > .btn-swipe-accent')
+  .should('be.visible')
+  .click();
+
+  cy.wait(5000);
+
+       });
+
+          it('Entra no perfil que "Aluno" e verefica que a vitrine não esteja mais disponivel', () => {
+        
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("teste14076@sharklasers.com");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("123");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+     });
+
+       it('Verefica que a vitrine nestá mais visivel pro usuario', () => {
+
+  cy.wait(8000);
+
+  cy.contains('button.showcase-navigation', 'Explorar', { timeout: 60000 })
+    .should('be.visible')
+    .click({ force: true });
+
+  // Passa o mouse pela Primeira Vitrine
+  cy.contains('span', 'Primeira Vitrine', { timeout: 20000 })
+    .should('be.visible')
+    .closest('button')
+    .trigger('mouseenter', { force: true });
+
+  // Verifica que a vitrine não está disponível para o usuário
+  cy.get('#showcaseNavigation2026', { timeout: 10000 })
+    .should('be.visible')
+    .and('not.contain.text', 'Vitrine Portugues Cypress');
+
+  cy.contains('#showcaseNavigation2026 span.ng-binding', 'Vitrine Portugues Cypress')
+    .should('not.exist');
+
+    });
+
+        // #################################################################################################
+// #                                                                                               #
+// #                         TESTE DE CATEGORIA                          
+// #                                                                                               #
+// #################################################################################################
+
+
+      it('Entra no perfil administrador', () => {
+        
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
+    cy.contains("button", "Entrar").click();
+
+    cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
+      .should("be.visible")
+      .type("qualidade2@lectortec.com.br");
+
+    cy.get("ng-transclude > .border", { timeout: 60000 })
+      .should("be.visible")
+      .type("2006lrnrgr");
+
+    cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
+
+    cy.wait(10000);
+
+    // opcional: garante que saiu da tela de login
+    cy.url({ timeout: 60000 }).should("not.include", "/subscribe/login");
+
+     });
+
+       it("Clica na aba Vitrine", () => {
+
+        const abrirVitrine = (tentativa = 1) => {
+  cy.get('[title="Vitrines"] > .sideitem', { timeout: 60000 }).should('be.visible').click({ force: true })
+  cy.wait(1000)
+
+  cy.get('body').then(($body) => {
+    const apareceu = $body.find('span.text-area[title="Primeira Vitrine Cypress"]:visible').length > 0
+
+    if (!apareceu && tentativa < 7) {
+      abrirVitrine(tentativa + 1)
+    }
+  })
+}
+
+abrirVitrine()
+
+cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 60000 }).should('be.visible')
+
+      });
+
+it('Clica na Categoria', () => {
+  const clicarEditarVitrine = (tentativa = 1) => {
+    cy.get('body').then(($body) => {
+      const editarDisponivel = $body.find('tr')
+        .filter((_, tr) => Cypress.$(tr).text().includes('Vitrine Portugues Cypress'))
+        .find('button[ng-click="editShowcase(showcase)"]:visible').length > 0
+
+      if (editarDisponivel) {
+        cy.contains('tr', 'Vitrine Portugues Cypress', { timeout: 10000 }).within(() => {
+          cy.get('button[ng-click="editShowcase(showcase)"]').scrollIntoView().click({ force: true })
+        })
+      } else if (tentativa < 4) {
+        cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 10000 })
+          .should('be.visible')
+          .click({ force: true })
+
+        cy.wait(3000)
+        clicarEditarVitrine(tentativa + 1)
+      } else {
+        throw new Error('O botão Editar da vitrine não ficou disponível após 4 tentativas')
+      }
+    })
+  }
+
+  cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 10000 })
+    .should('be.visible')
+    .click({ force: true })
+
+  cy.wait(4000)
+  clicarEditarVitrine()
+
+})
+
+it('Colaca a vitrine em outra categoria', () => {
+
+  //Clica no "X" tirar a categortia
+  cy.get(':nth-child(2) > :nth-child(3) > .multiselect > .border > .ui-select-match > .btn-default > .btn')
+    .should('be.visible')
+    .click({ force: true });
+
+    cy.wait(1000);
+
+    //Clica na Categoria
+    cy.get(':nth-child(2) > :nth-child(3) > .multiselect > .border > .ui-select-match > .btn-default')
+    .should('be.visible')
+    .click({ force: true });
+    
+    // Clica na categoria /LECTOR (Não mexer)
+cy.get('.ui-select-choices:visible', { timeout: 10000 })
+  .contains('.ui-select-choices-row', '/LECTOR (Não mexer)')
+  .should('be.visible')
+  .click({ force: true })
+
+      //Salva a Vitrine
+  cy.get('.open-content > .end > .btn-swipe-accent')
+  .scrollIntoView()
+  .should('be.visible')
+  .click();
+
+  cy.wait(3000)
+
+    });
+
+    it('Verifica que a vitrine não está na categoria', () => {
+  cy.contains('table tbody tr', 'Vitrine Portugues Cypress', { timeout: 10000 }).should('not.exist')
+})
+
+it('Clica na categoria LECTOR (Não mexer) e verifica se aparece a vitrine nesta categoria', () => {
+
+  const abrirCategoriaLector = (tentativa = 1) => {
+    cy.contains('span.text-area', 'LECTOR (Não mexer)', { timeout: 60000 }).should('be.visible').click({ force: true })
+    cy.wait(1000)
+
+    cy.get('body').then(($body) => {
+      const apareceu = $body.find('div.ng-binding:contains("BANNER 2906"):visible').length > 0
+
+      if (!apareceu && tentativa < 7) {
+        abrirCategoriaLector(tentativa + 1)
+      }
+    })
+  }
+
+  abrirCategoriaLector()
+
+  cy.contains('div.ng-binding', 'BANNER 2906', { timeout: 60000 }).should('be.visible')
+})
+
+      it('Verifica que a vitrine está na categoria', () => {
+
+        cy.contains('table tbody div.ng-binding', 'Vitrine Portugues Cypress', { timeout: 60000 })
+  .should('be.visible')
+
+  });
+
+it('Joga a vitrine pra categoria todos', () => {
+
+  cy.contains('table tbody tr', 'Vitrine Portugues Cypress', { timeout: 60000 })
+  .should('be.visible')
+  .within(() => {
+    cy.get('button.icon-edit').should('be.visible').click({ force: true })
+  })
+
+  cy.wait(1000);
+
+    //Clica no "X" tirar a categortia
+  cy.get(':nth-child(2) > :nth-child(3) > .multiselect > .border > .ui-select-match > .btn-default > .btn')
+    .should('be.visible')
+    .click({ force: true });
+
+          //Salva a Vitrine
+  cy.get('.open-content > .end > .btn-swipe-accent')
+  .scrollIntoView()
+  .should('be.visible')
+  .click();
+
+  cy.wait(2000)
+
+    });
+
+    it('Verifica que a vitrine não está na categoria', () => {
+  cy.contains('table tbody tr', 'Vitrine Portugues Cypress', { timeout: 10000 }).should('not.exist')
+
+    })
+
+      it('Vai na categoria "Todos" e verifica se aparece a vitrine', () => {
+
+        const abrirTodos = (tentativa = 1) => {
+  cy.contains('span.text-area', /^Todos$/, { timeout: 60000 }).should('be.visible').click({ force: true })
+  cy.wait(1000)
+
+  cy.get('body').then(($body) => {
+    const apareceu = $body.find('table tbody div.ng-binding:contains("teste automação"):visible').length > 0
+
+    if (!apareceu && tentativa < 7) {
+      abrirTodos(tentativa + 1)
+    }
+  })
+}
+
+abrirTodos()
+
+cy.contains('table tbody div.ng-binding', /^teste automoção$/i, { timeout: 60000 }).should('be.visible')
+
+      })
+
+   it('Verifica que a vitrine está na categoria', () => {
+
+        cy.contains('table tbody div.ng-binding', 'Vitrine Portugues Cypress', { timeout: 60000 })
+        .scrollIntoView()
+        .should('be.visible') 
+
+  });
+
+  it('Joga a vitrine novamente pra categoria Primeira Vitrine Cypress', () => {
+
+  cy.contains('table tbody tr', 'Vitrine Portugues Cypress', { timeout: 60000 })
+  .scrollIntoView()
+  .should('be.visible')
+  .within(() => {
+    cy.get('button.icon-edit').should('be.visible').click({ force: true })
+  })
+  
+    cy.wait(1000);
+
+        //Clica na Categoria
+    cy.get(':nth-child(2) > :nth-child(3) > .multiselect > .border > .ui-select-match > .btn-default')
+    .should('be.visible')
+    .click({ force: true });
+
+    cy.wait(1000);
+    
+    // Clica na categoria /Primeira Vitrine Cypress
+cy.get('.ui-select-choices:visible', { timeout: 10000 })
+  .contains('.ui-select-choices-row', '/Primeira Vitrine Cypress')
+  .should('be.visible')
+  .click({ force: true })
+
+          //Salva a Vitrine
+  cy.get('.open-content > .end > .btn-swipe-accent')
+  .scrollIntoView()
+  .should('be.visible')
+  .click();
+
+  cy.wait(2000)
+
+    });
+
+    it('Verifica que a vitrine está na categoria', () => {
+
+      const abrirPrimeiraVitrine = (tentativa = 1) => {
+  cy.contains('span.text-area', 'Primeira Vitrine Cypress', { timeout: 60000 }).should('be.visible').click({ force: true })
+  cy.wait(1000)
+
+  cy.get('body').then(($body) => {
+    const apareceu = $body.find('table tbody div.ng-binding:contains("Vitrine Portugues Cypress"):visible').length > 0
+
+    if (!apareceu && tentativa < 3) abrirPrimeiraVitrine(tentativa + 1)
+  })
+}
+
+abrirPrimeiraVitrine()
+
+cy.contains('table tbody div.ng-binding', 'Vitrine Portugues Cypress', { timeout: 60000 }).should('be.visible')
+
+    });
+*/
+
+  });
+
+});
+
