@@ -639,7 +639,6 @@ cy.contains('.ui-select-choices-row:visible', 'GRAVAÇÃO 09.01', { timeout: 600
   .click();
 
     });
-    
      
     it('Adiciona Rich Text', () => {
 

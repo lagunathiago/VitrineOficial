@@ -2,16 +2,16 @@ describe("Teste - Login", () => {
    before(() => {
     cy.viewport(1920, 1080);
 
-    cy.visit("https://hml.lector.live/lector_suporte/subscribe/login");
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
     cy.contains("button", "Entrar").click();
 
     cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
       .should("be.visible")
-      .type("qualidade@lectortec.com.br");
+      .type("qualidade2@lectortec.com.br");
 
     cy.get("ng-transclude > .border", { timeout: 60000 })
       .should("be.visible")
-      .type("123");
+      .type("2006lrnrgr");
 
       cy.wait(10000);
 
@@ -177,12 +177,12 @@ cy.get(':nth-child(1) > .flex > .checkbox > .icon-checkbox')
       timeout: 30000
     })
       .clear({ force: true })
-      .type('0000Teste', { force: true })
+      .type('CATEGORIA 0110', { force: true })
 
     // Seleciona a categoria encontrada
     cy.contains(
       '.ui-select-choices-row:visible',
-      '0000Teste',
+      'CATEGORIA 0110',
       { timeout: 30000 }
     )
       .should('be.visible')
@@ -196,7 +196,7 @@ cy.get(':nth-child(1) > .flex > .checkbox > .icon-checkbox')
     // Confirma que o conteúdo entrou na tabela
     cy.get('.modal:visible table tbody')
       .should('contain.text', 'Categoria de Trilhas')
-      .and('contain.text', '0000Teste')
+      .and('contain.text', 'CATEGORIA 0110')
 
     // Salva o carrossel atual
     cy.get('.modal:visible [ng-click="saveCarousel()"]')

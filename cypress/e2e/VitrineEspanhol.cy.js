@@ -18,16 +18,16 @@ describe("Teste - Login", () => {
    before(() => {
     cy.viewport(1920, 1080);
 
-    cy.visit("https://hml.lector.live/lector_suporte/subscribe/login");
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
     cy.contains("button", "Entrar").click();
 
     cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
       .should("be.visible")
-      .type("qualidade@lectortec.com.br");
+      .type("qualidade2@lectortec.com.br");
 
     cy.get("ng-transclude > .border", { timeout: 60000 })
       .should("be.visible")
-      .type("123");
+      .type("2006lrnrgr");
 
       cy.wait(10000);
 
@@ -157,8 +157,6 @@ it('INSERE AS CORES DA VITRINE', () => {
   )
 
 })
-
- 
  
     it('Adiciona a pesquisa', () => {
 
@@ -307,7 +305,8 @@ cy.get('input[placeholder="Descrição"]')
          
      })
      
-        it('Adiciona a Trilha', () => {
+     
+              it('Adiciona a Trilha', () => {
 
 // Abre o select da trilha
 cy.get('.modal')
@@ -317,10 +316,10 @@ cy.get('.modal')
 // Digita no input real do ui-select
 cy.get('.modal input.ui-select-search:visible', { timeout: 10000 })
   .clear({ force: true })
-  .type('breadcrumb teste 0206', { force: true });
+  .type('Teste Completa 2710 Importada', { force: true });
 
 // Aguarda e seleciona o resultado
-cy.contains('.ui-select-choices-row:visible', 'breadcrumb teste 0206', { timeout: 10000 })
+cy.contains('.ui-select-choices-row:visible', 'Teste Completa 2710 Importada', { timeout: 10000 })
   .click({ force: true });
 
   //Clica em adicionar
@@ -354,10 +353,10 @@ cy.get('.modal')
 // Digita no input real do ui-select
 cy.get('.modal input.ui-select-search:visible', { timeout: 10000 })
   .clear({ force: true })
-  .type('8686', { force: true });
+  .type('COMPLETO 0110', { force: true });
 
 // Aguarda e seleciona o resultado
-cy.contains('.ui-select-choices-row:visible', '8686', { timeout: 10000 })
+cy.contains('.ui-select-choices-row:visible', 'COMPLETO 0110', { timeout: 10000 })
   .click({ force: true });
 
   //Clica em adicionar
@@ -391,10 +390,10 @@ cy.get('.modal')
 // Digita no input real do ui-select
 cy.get('.modal input.ui-select-search:visible', { timeout: 10000 })
   .clear({ force: true })
-  .type('0000Teste', { force: true });
+  .type('CATEGORIA 0110', { force: true });
 
 // Aguarda e seleciona o resultado
-cy.contains('.ui-select-choices-row:visible', '0000Teste', { timeout: 10000 })
+cy.contains('.ui-select-choices-row:visible', 'CATEGORIA 0110', { timeout: 10000 })
   .click({ force: true });
 
   //Clica em adicionar
@@ -428,10 +427,10 @@ cy.get('.modal')
 // Digita no input real do ui-select
 cy.get('.modal input.ui-select-search:visible', { timeout: 10000 })
   .clear({ force: true })
-  .type('00000Teste', { force: true });
+  .type('CATEGOTEGORIA 0110', { force: true });
 
 // Aguarda e seleciona o resultado
-cy.contains('.ui-select-choices-row:visible', '00000Teste', { timeout: 10000 })
+cy.contains('.ui-select-choices-row:visible', 'CATEGOTEGORIA 0110', { timeout: 10000 })
   .click({ force: true });
 
   //Clica em adicionar
@@ -517,10 +516,10 @@ cy.get('.modal')
 // Digita no input real do ui-select
 cy.get('.modal input.ui-select-search:visible', { timeout: 20000 })
   .clear({ force: true })
-  .type('Blumenau_vista', { force: true });
+  .type('Manual sobre instalação e configuração do plugin de Autoria (1) (1)', { force: true });
 
 // Aguarda e seleciona o resultado
-cy.contains('span.ui-select-highlight', 'Blumenau_vista', { timeout: 60000 })
+cy.contains('span.ui-select-highlight', 'Manual sobre instalação e configuração do plugin de Autoria (1) (1)', { timeout: 60000 })
   .click({ force: true });
 
   //Clica em adicionar
@@ -595,10 +594,10 @@ cy.get('.modal')
 // Digita no input real do ui-select
 cy.get('.modal input.ui-select-search:visible', { timeout: 10000 })
   .clear({ force: true })
-  .type('Thiago', { force: true });
+  .type('teste1707', { force: true });
 
 // Aguarda e seleciona o resultado
-  cy.contains('.ui-select-choices-row:visible', '12/06/2026 teste thiago', { timeout: 10000 })
+  cy.contains('.ui-select-choices-row:visible', 'teste1707', { timeout: 10000 })
   .click({ force: true });
 
   //Clica em adicionar
@@ -608,7 +607,7 @@ cy.get('.modal input.ui-select-search:visible', { timeout: 10000 })
     
   });
 
-   it('Adiciona uma categoria degravação', () => {
+   it('Adiciona uma categoria de gravação', () => {
 
     cy.wait(1000);
 
@@ -632,10 +631,10 @@ cy.get('.modal')
 // Digita no input real do ui-select
 cy.get('.modal input.ui-select-search:visible', { timeout: 10000 })
   .clear({ force: true })
-  .type('Categoria 2', { force: true });
+  .type('GRAVAÇÃO 09.01', { force: true });
 
 // Aguarda e seleciona o resultado
-cy.contains('.ui-select-choices-row:visible', 'Categoria 2', { timeout: 60000 })
+cy.contains('.ui-select-choices-row:visible', 'GRAVAÇÃO 09.01', { timeout: 60000 })
   .first()
   .click({ force: true });
 
@@ -650,7 +649,7 @@ cy.contains('.ui-select-choices-row:visible', 'Categoria 2', { timeout: 60000 })
   .click();
 
     });
-
+      
     it('Adiciona Rich Text', () => {
 
 //Clica em adicionar
@@ -962,12 +961,12 @@ cy.get('.popup.popped')
     cy.get('input[ng-model="credentials.username"]')
       .should('be.visible')
       .clear()
-      .type('qualidade@lectortec.com.br')
+      .type('qualidade2@lectortec.com.br')
 
     cy.get('#login_password_navbar')
       .should('be.visible')
       .clear()
-      .type('123', { log: false })
+      .type('2006lrnrgr', { log: false })
 
     cy.contains('button[ng-click="login()"]', 'Entrar')
       .should('be.visible')

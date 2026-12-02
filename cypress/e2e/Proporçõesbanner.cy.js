@@ -18,16 +18,16 @@ describe("Teste - Login", () => {
    before(() => {
     cy.viewport(1920, 1080);
 
-    cy.visit("https://hml.lector.live/lector_suporte/subscribe/login");
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
     cy.contains("button", "Entrar").click();
 
     cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
       .should("be.visible")
-      .type("qualidade@lectortec.com.br");
+      .type("qualidade2@lectortec.com.br");
 
     cy.get("ng-transclude > .border", { timeout: 60000 })
       .should("be.visible")
-      .type("123");
+      .type("2006lrnrgr");
 
       cy.wait(10000);
 

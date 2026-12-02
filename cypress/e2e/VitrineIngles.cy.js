@@ -23,11 +23,11 @@ describe("Teste - Login", () => {
 
     cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
       .should("be.visible")
-      .type("qualidade@lectortec.com.br");
+      .type("qualidade2@lectortec.com.br");
 
     cy.get("ng-transclude > .border", { timeout: 60000 })
       .should("be.visible")
-      .type("123");
+      .type("2006lrnrgr");
 
       cy.wait(10000);
 
@@ -961,12 +961,12 @@ cy.get('.popup.popped')
     cy.get('input[ng-model="credentials.username"]')
       .should('be.visible')
       .clear()
-      .type('qualidade@lectortec.com.br')
+      .type('qualidade2@lectortec.com.br')
 
     cy.get('#login_password_navbar')
       .should('be.visible')
       .clear()
-      .type('123', { log: false })
+      .type('2006lrnrgr', { log: false })
 
     cy.contains('button[ng-click="login()"]', 'Entrar')
       .should('be.visible')

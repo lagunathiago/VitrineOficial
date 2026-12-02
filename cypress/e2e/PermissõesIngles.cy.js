@@ -22,7 +22,7 @@ describe("Teste - Login", () => {
     cy.clearAllLocalStorage()
     cy.clearAllSessionStorage()
 
-    cy.visit("https://hml.lector.live/lector_suporte/subscribe/login");
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
     cy.contains("button", "Entrar").click();
 
     cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
@@ -1196,18 +1196,19 @@ cy.contains('#languageOptions .ui-select-choices-row', /^Português$/, { timeout
 // #                                                                                               #
 // #################################################################################################
 
+
     it('Adicina Permissão Unidade (Outro)', () => {
         
-    cy.visit("https://hml.lector.live/lector_suporte/subscribe/login");
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
     cy.contains("button", "Entrar").click();
 
     cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
       .should("be.visible")
-      .type("qualidade@lectortec.com.br");
+      .type("qualidade2@lectortec.com.br");
 
     cy.get("ng-transclude > .border", { timeout: 60000 })
       .should("be.visible")
-      .type("123");
+      .type("2006lrnrgr");
 
     cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
 
@@ -1295,16 +1296,16 @@ clicarEditarVitrine()
   .should('be.visible')
   .click({ force: true });
   
-
 // Digita Outro
 cy.get('.permission-select input.ui-select-search:visible', { timeout: 10000 })
   .first()
   .type('Outro', { force: true });
 
-// Seleciona a opção Outro
+// Seleciona a segunda opção Outro (Clientes)
 cy.get('.ui-select-choices-row:visible span[title="Outro"]', { timeout: 10000 })
+  .eq(1)
   .should('be.visible')
-  .click({ force: true })
+  .click({ force: true });
 
   cy.wait(1000);
 
@@ -1325,7 +1326,7 @@ cy.get('.ui-select-choices-row:visible span[title="Outro"]', { timeout: 10000 })
 
                  it('Entra no perfil que faz parte da unidade "Outro"', () => {
         
-    cy.visit("https://hml.lector.live/lector_suporte/subscribe/login");
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
     cy.contains("button", "Entrar").click();
 
     cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
@@ -1424,7 +1425,7 @@ cy.contains('#languageOptions .ui-select-choices-row', /^Português$/, { timeout
 
              it('Entra em outro perfil que não faz parte da unidade (Outro)', () => {
         
-    cy.visit("https://hml.lector.live/lector_suporte/subscribe/login");
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
     cy.contains("button", "Entrar").click();
 
     cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
@@ -1523,16 +1524,16 @@ cy.contains('#languageOptions .ui-select-choices-row', /^Português$/, { timeout
 
       it('Exclui a Permissão ( Unidade: Outro)', () => {
         
-    cy.visit("https://hml.lector.live/lector_suporte/subscribe/login");
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
     cy.contains("button", "Entrar").click();
 
     cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
       .should("be.visible")
-      .type("qualidade@lectortec.com.br");
+      .type("qualidade2@lectortec.com.br");
 
     cy.get("ng-transclude > .border", { timeout: 60000 })
       .should("be.visible")
-      .type("123");
+      .type("2006lrnrgr");
 
     cy.get("#btn-entrar", { timeout: 60000 }).should("be.visible").click();
 
@@ -1628,7 +1629,7 @@ cy.get('span.text-area[title="Primeira Vitrine Cypress"]', { timeout: 60000 }).s
 
   it('Entra no perfil que faz parte da unidade "Outro" e verefica que a vitrine não esteja mais disponivel', () => {
         
-    cy.visit("https://hml.lector.live/lector_suporte/subscribe/login");
+    cy.visit("https://lector.live/lector_suporte/subscribe/login");
     cy.contains("button", "Entrar").click();
 
     cy.get('form.ng-pristine > [type="text"]', { timeout: 60000 })
